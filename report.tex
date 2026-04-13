@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{amsmath}
+
+\title{A Unified Detect-Retrieve-Correct Framework for Hallucination Detection, Mitigation, and Self-Training}
+\author{CE7455 Assignment Report}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report studies hallucination detection and mitigation for instruction-tuned language models using a unified pipeline built around \texttt{meta-llama/Llama-3.2-1B-Instruct}. The core idea is to use internal model signals to detect risky generations, selectively trigger retrieval-augmented correction, and then convert corrected outputs into supervision for LoRA self-training. Experiments are conducted on HaluEval question answering and HaluEval summarization, with external evaluation on TruthfulQA multiple-choice.
+\end{abstract}
+
+\section{Introduction}
+Large language models can generate fluent but factually unsupported content. This project implements a unified Detect-Retrieve-Correct framework that combines internal-signal detection, retrieval-guided mitigation, and self-training.
+
+\section{Method}
+\subsection{Detector}
+Let $x_i \in \mathbb{R}^d$ be the internal feature vector extracted from the $i$-th generated answer, and let $y_i \in \{0,1\}$ denote the hallucination label. The detector estimates
+\begin{equation}
+p_\phi(y_i = 1 \mid x_i) = \sigma(w^\top x_i + b),
+\end{equation}
+and is trained with regularized binary cross-entropy:
+\begin{equation}
+\mathcal{L}_{\text{det}}(\phi) =
+- \frac{1}{N} \sum_{i=1}^{N}
+\left[
+y_i \log p_\phi(y_i=1\mid x_i)
++ (1-y_i)\log(1-p_\phi(y_i=1\mid x_i))
+\right]
++ \lambda \lVert w \rVert_2^2.
+\end{equation}
+
+\subsection{Mitigation}
+Let $\hat{a}$ be the base-model answer to question $q$, and let $r(q,\hat{a})$ be the hallucination risk score. With thresholds $\tau_m$ and $\tau_h$, the policy is:
+\begin{equation}
+\pi(q) =
+\begin{cases}
+\hat{a}, & r(q,\hat{a}) < \tau_m, \\
+g_\theta(q, \mathcal{D}(q)), & r(q,\hat{a}) \ge \tau_m,
+\end{cases}
+\end{equation}
+where $\mathcal{D}(q)$ denotes retrieved evidence and $g_\theta$ denotes the correction model.
+
+\subsection{Self-Training}
+Given prompt-completion pairs $(u_i, z_i)$, LoRA training minimizes:
+\begin{equation}
+\mathcal{L}_{\text{sft}}(\psi)
+=
+- \frac{1}{N} \sum_{i=1}^{N}\sum_{t=1}^{T_i}
+\log p_{\theta + \Delta_\psi}(z_{i,t} \mid u_i, z_{i,<t}).
+\end{equation}
+Here, $\theta$ are frozen base-model parameters and $\Delta_\psi$ are LoRA parameters applied only to \texttt{down\_proj}.
+
+\section{Experimental Setup}
+The base model is \texttt{meta-llama/Llama-3.2-1B-Instruct}. Dense retrieval uses \texttt{BAAI/bge-small-en-v1.5}. The system is evaluated on HaluEval QA, HaluEval summarization, and TruthfulQA multiple-choice.
+
+\section{Results}
+This file is intended as a submission-ready template. Insert the latest JSON metrics from the restored experiment runs into tables here.
+
+\section{Conclusion}
+The project demonstrates a unified pipeline for detection, mitigation, and self-training, with strong in-domain potential and clear room for improved out-of-domain robustness.
+
+\end{document}

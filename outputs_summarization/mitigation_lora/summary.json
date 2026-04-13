@@ -1,0 +1,9 @@
+{
+  "vanilla": {
+    "exact_match": 0.0,
+    "token_f1": 0.2832587241137604,
+    "bleu": 4.707502281962084,
+    "rougeL": 0.22562223451068808,
+    "predicted_hallucination_rate": 0.257
+  }
+}

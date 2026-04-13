@@ -1,0 +1,4 @@
+{
+  "num_examples": 3000,
+  "output_file": "outputs/autocorrect_data/autocorrect_sft.jsonl"
+}

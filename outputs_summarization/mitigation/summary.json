@@ -1,0 +1,23 @@
+{
+  "vanilla": {
+    "exact_match": 0.0,
+    "token_f1": 0.32539251229753013,
+    "bleu": 7.178489946781525,
+    "rougeL": 0.22889131142072955,
+    "predicted_hallucination_rate": 0.056
+  },
+  "rag": {
+    "exact_match": 0.0,
+    "token_f1": 0.17892863397414424,
+    "bleu": 0.5548910919227903,
+    "rougeL": 0.15452852896256628,
+    "predicted_hallucination_rate": 0.0
+  },
+  "detect_retrieve_correct": {
+    "exact_match": 0.0,
+    "token_f1": 0.14795669193138045,
+    "bleu": 1.0235790875714625,
+    "rougeL": 0.12257561426804899,
+    "predicted_hallucination_rate": 0.056
+  }
+}

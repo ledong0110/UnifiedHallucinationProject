@@ -1,0 +1,7 @@
+{
+  "exact_match": 0.349,
+  "token_f1": 0.4192928239687314,
+  "bleu": 21.619894864722284,
+  "rougeL": 0.4243604067656699,
+  "predicted_hallucination_rate": 0.0
+}
